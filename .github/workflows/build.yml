@@ -10,8 +10,27 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Fix Manifest Namespace
-        run: python3 -c "p='app/src/main/AndroidManifest.xml'; s=open(p).read(); ns='http://'+'schemas.'+'android.com'+'/apk/res/android'; open(p,'w').write(s.replace('http://android.com', ns))"
+      - name: Generate Clean Manifest
+        run: |
+          python3 -c '
+          ns = "http://" + "schemas." + "android.com" + "/apk/res/android"
+          xml = f"""<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="{ns}">
+              <uses-feature android:name="android.hardware.type.watch" />
+              <queries>
+                  <package android:name="com.nikolay.assistvoice" />
+              </queries>
+              <application android:allowBackup="false" android:label="Голос">
+                  <activity android:name=".TriggerActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>"""
+          open("app/src/main/AndroidManifest.xml", "w").write(xml)
+          '
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
