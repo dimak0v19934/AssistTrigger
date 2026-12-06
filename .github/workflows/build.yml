@@ -10,13 +10,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Fix Manifest Namespace
+        run: python3 -c "p='app/src/main/AndroidManifest.xml'; s=open(p).read(); ns='http://'+'schemas.'+'android.com'+'/apk/res/android'; open(p,'w').write(s.replace('http://android.com', ns))"
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.4'
       - name: Build Debug APK
-        run:  gradle :app:assembleDebug
-
+        run: gradle :app:assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
